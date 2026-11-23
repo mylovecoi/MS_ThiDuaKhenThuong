@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35806.99
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebUI", "WebUI\WebUI.csproj", "{171D7DD8-F997-4FFB-8D2E-185D6C95F1DE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YarpGateway", "YarpGateway\YarpGateway.csproj", "{49504F66-A60A-41DB-8BC7-D310A3E40046}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuanTriService", "QuanTriService\QuanTriService.csproj", "{ED22C2F7-E2F4-5053-FDF8-E346CF597903}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ThiDuaKhenThuong.Shared", "ThiDuaKhenThuong.Shared\ThiDuaKhenThuong.Shared.csproj", "{BD3C40FE-421E-44F9-BE38-F6555708BDFB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhongTraoThiDuaService", "PhongTraoThiDuaService\PhongTraoThiDuaService.csproj", "{0EEC287C-7C4B-42B5-92DD-78565A462294}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QLKhenThuongService", "QLKhenThuongService\QLKhenThuongService.csproj", "{E0FF82FB-670E-4979-B4DC-A6E2F97C2531}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{171D7DD8-F997-4FFB-8D2E-185D6C95F1DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{171D7DD8-F997-4FFB-8D2E-185D6C95F1DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{171D7DD8-F997-4FFB-8D2E-185D6C95F1DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{171D7DD8-F997-4FFB-8D2E-185D6C95F1DE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{49504F66-A60A-41DB-8BC7-D310A3E40046}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49504F66-A60A-41DB-8BC7-D310A3E40046}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49504F66-A60A-41DB-8BC7-D310A3E40046}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49504F66-A60A-41DB-8BC7-D310A3E40046}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ED22C2F7-E2F4-5053-FDF8-E346CF597903}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED22C2F7-E2F4-5053-FDF8-E346CF597903}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED22C2F7-E2F4-5053-FDF8-E346CF597903}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED22C2F7-E2F4-5053-FDF8-E346CF597903}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BD3C40FE-421E-44F9-BE38-F6555708BDFB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD3C40FE-421E-44F9-BE38-F6555708BDFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD3C40FE-421E-44F9-BE38-F6555708BDFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD3C40FE-421E-44F9-BE38-F6555708BDFB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0EEC287C-7C4B-42B5-92DD-78565A462294}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0EEC287C-7C4B-42B5-92DD-78565A462294}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0EEC287C-7C4B-42B5-92DD-78565A462294}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0EEC287C-7C4B-42B5-92DD-78565A462294}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E0FF82FB-670E-4979-B4DC-A6E2F97C2531}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E0FF82FB-670E-4979-B4DC-A6E2F97C2531}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E0FF82FB-670E-4979-B4DC-A6E2F97C2531}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E0FF82FB-670E-4979-B4DC-A6E2F97C2531}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2D5A4B6B-ACC9-40CA-A2C9-A0F628E8120A}
+	EndGlobalSection
+EndGlobal
