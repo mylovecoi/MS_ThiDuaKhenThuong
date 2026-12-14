@@ -4,6 +4,7 @@
     {
         public Guid? LoaiHinhKtId { get; set; }
         public Guid? MaDonVi { get; set; }
+        public Guid? MaCumKhoi { get; set; }
         public string? PhanLoai { get; set; }
         public string? TrangThai { get; set; }
         public string? SoToTrinh { get; set; }

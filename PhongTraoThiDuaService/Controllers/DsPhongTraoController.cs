@@ -35,9 +35,15 @@ namespace PhongTraoThiDuaService.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<ApiResponse<DsPhongTraoDto>>> UpSert([FromBody] DsPhongTraoDto request, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<ApiResponse<DsPhongTraoDto>>> ThemPhongTrao([FromBody] ThemDsPhongTraoDto request, CancellationToken cancellationToken = default)
         {
             var result = await _dsPhongTraoService.SaveAsync(request, cancellationToken);
+            if (!result.IsSuccess) return BadRequest(new ApiResponse<DsPhongTraoDto> { IsSuccess = false, Message = result.Message });
+            return Ok(new ApiResponse<DsPhongTraoDto> { IsSuccess = true, Message = result.Message, Data = result.Data });
+        }
+        public async Task<ActionResult<ApiResponse<DsPhongTraoDto>>>SuaPhongTrao([FromBody] SuaDsPhongTraoDto request, CancellationToken cancellationToken = default)
+        {
+            var result = await _dsPhongTraoService.UpdateAsync(request, cancellationToken);
             if (!result.IsSuccess) return BadRequest(new ApiResponse<DsPhongTraoDto> { IsSuccess = false, Message = result.Message });
             return Ok(new ApiResponse<DsPhongTraoDto> { IsSuccess = true, Message = result.Message, Data = result.Data });
         }

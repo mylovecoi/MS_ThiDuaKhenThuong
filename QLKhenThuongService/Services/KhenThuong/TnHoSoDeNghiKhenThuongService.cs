@@ -23,7 +23,7 @@ namespace QLKhenThuongService.Services.KhenThuong
         private readonly IQuanTriApi _quanTriApi = quanTriApi;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
-        public async Task<(IReadOnlyList<DsHoSoKhenThuongDto> Items, int TotalCount)> GetPagedAsync(Guid MaDonVi, Guid LoaiHinhKtId, string Nam, string? search, int pageSize, int pageCurrent, CancellationToken cancellationToken = default)
+        public async Task<(IReadOnlyList<DsHoSoKhenThuongDto> Items, int TotalCount)> GetPagedAsync(Guid MaDonVi, Guid LoaiHinhKtId, string Nam, string? search, int pageSize, int pageCurrent, CancellationToken cancellationToken = default, bool isCumKhoi = false, Guid? maCumKhoi = null)
         {
             var user = _httpContextAccessor.HttpContext?.User;
 
@@ -51,17 +51,40 @@ namespace QLKhenThuongService.Services.KhenThuong
             var donVi = await _quanTriApi.GetDonViByIdAsync(MaDonVi);
             var tkTiepNhan = donVi.TaiKhoanTiepNhan ?? Guid.Empty;
             var isTiepNhan = await _quanTriApi.IsTiepNhan(MaDonVi);
+            //var baseQuery = _context.DsHoSoKhenThuongs
+            //    .Where(x =>
+            //        x.DonViNhanId == MaDonVi &&
+            //        x.LoaiHinhKtId == LoaiHinhKtId &&
+            //        new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+            //        x.TrangThaiXd != "BTL"
+            //    );
             var baseQuery = _context.DsHoSoKhenThuongs
-                .Where(x =>
-                    x.DonViNhanId == MaDonVi &&
-                    x.LoaiHinhKtId == LoaiHinhKtId &&
-                    new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
-                    x.TrangThaiXd != "BTL"
-                );
-            if(!isSSA && !isSoNoiVu)
+                        .Where(x => x.LoaiHinhKtId == LoaiHinhKtId);
+            if (isCumKhoi)
+            {
+                baseQuery = baseQuery.Where(x => x.MaCumKhoi != null);
+
+                if (maCumKhoi.HasValue && maCumKhoi.Value != Guid.Empty)
+                {
+                    var cumKhoiId = maCumKhoi.Value;
+                    baseQuery = baseQuery.Where(x => x.MaCumKhoi == cumKhoiId);
+                }
+
+                baseQuery = baseQuery.Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+                    x.TrangThaiXd != "BTL");
+            }
+            else
+            {
+                baseQuery = baseQuery
+                    .Where(x => x.MaDonVi == MaDonVi)
+                    .Where(x => x.MaCumKhoi == null)
+                    .Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+                    x.TrangThaiXd != "BTL");
+            }
+            if (!isSSA && !isSoNoiVu)
             {
                 baseQuery = baseQuery.Where(x =>
-                            _context.dsHoSoKhenThuong_XyLies.Any(xl =>
+                            _context.DsHoSoKhenThuong_XyLies.Any(xl =>
                             xl.HoSoKtId == x.Id &&
                             (xl.TenDangNhap_Xl == currentUserId || xl.TenDangNhap_Tn == currentUserId)));
             }    
@@ -100,7 +123,7 @@ namespace QLKhenThuongService.Services.KhenThuong
                 var hoSoIds = items.Select(h => h.Id).ToList();
 
                 // Lấy lịch sử xử lý đúng cho các hồ sơ có trên trang này (siêu nhanh)
-                var allXuLys = await _context.dsHoSoKhenThuong_XyLies
+                var allXuLys = await _context.DsHoSoKhenThuong_XyLies
                     .Where(xl => hoSoIds.Contains(xl.HoSoKtId))
                     .OrderByDescending(xl => xl.NgayTao)
                     .AsNoTracking()
@@ -180,7 +203,7 @@ namespace QLKhenThuongService.Services.KhenThuong
 
             return (items, totalCount);
         }
-        public async Task<IReadOnlyList<DsHoSoKhenThuongDto>> GetAllAsync(Guid MaDonVi, Guid LoaiHinhKtId, string Nam, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<DsHoSoKhenThuongDto>> GetAllAsync(Guid MaDonVi, Guid LoaiHinhKtId, string Nam, CancellationToken cancellationToken = default, bool isCumKhoi = false, Guid? maCumKhoi = null)
         {
             var user = _httpContextAccessor.HttpContext?.User;
 
@@ -205,17 +228,40 @@ namespace QLKhenThuongService.Services.KhenThuong
             var donVi = await _quanTriApi.GetDonViByIdAsync(MaDonVi);
             var tkTiepNhan = donVi.TaiKhoanTiepNhan ?? Guid.Empty;
             var isTiepNhan = await _quanTriApi.IsTiepNhan(MaDonVi);
+            //var baseQuery = _context.DsHoSoKhenThuongs
+            //    .Where(x =>
+            //        x.DonViNhanId == MaDonVi &&
+            //        x.LoaiHinhKtId == LoaiHinhKtId &&
+            //        new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+            //        x.TrangThaiXd != "BTL"
+            //    );
             var baseQuery = _context.DsHoSoKhenThuongs
-                .Where(x =>
-                    x.DonViNhanId == MaDonVi &&
-                    x.LoaiHinhKtId == LoaiHinhKtId &&
-                    new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
-                    x.TrangThaiXd != "BTL"
-                );
+            .Where(x => x.LoaiHinhKtId == LoaiHinhKtId);
+            if (isCumKhoi)
+            {
+                baseQuery = baseQuery.Where(x => x.MaCumKhoi != null);
+
+                if (maCumKhoi.HasValue && maCumKhoi.Value != Guid.Empty)
+                {
+                    var cumKhoiId = maCumKhoi.Value;
+                    baseQuery = baseQuery.Where(x => x.MaCumKhoi == cumKhoiId);
+                }
+
+                baseQuery = baseQuery.Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+                    x.TrangThaiXd != "BTL");
+            }
+            else
+            {
+                baseQuery = baseQuery
+                    .Where(x => x.MaDonVi == MaDonVi)
+                    .Where(x => x.MaCumKhoi == null)
+                    .Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+                    x.TrangThaiXd != "BTL");
+            }
             if (!isSSA && !isSoNoiVu)
             {
                 baseQuery = baseQuery.Where(x =>
-                            _context.dsHoSoKhenThuong_XyLies.Any(xl =>
+                            _context.DsHoSoKhenThuong_XyLies.Any(xl =>
                             xl.HoSoKtId == x.Id &&
                             (xl.TenDangNhap_Xl == currentUserId || xl.TenDangNhap_Tn == currentUserId)));
             }
@@ -319,7 +365,7 @@ namespace QLKhenThuongService.Services.KhenThuong
                     NoiDung_Xl = request.NoiDung,
                     NgayThang_Xl = DateTime.UtcNow.AddHours(7).Date
             };
-             _context.dsHoSoKhenThuong_XyLies.Add(xuLyHoSo);
+             _context.DsHoSoKhenThuong_XyLies.Add(xuLyHoSo);
             await _context.SaveChangesAsync(cancellationToken);
             return (true, "Chuyển hồ sơ thành công");
         }
@@ -357,7 +403,7 @@ namespace QLKhenThuongService.Services.KhenThuong
         {
             var taiKhoans = await _quanTriApi.GetDanhSachTaiKhoanAsync();
             var taiKhoanDict = taiKhoans.ToDictionary(x => x.Id, x => x.TenTaiKhoan);
-            var quaTrinhXls = await _context.dsHoSoKhenThuong_XyLies
+            var quaTrinhXls = await _context.DsHoSoKhenThuong_XyLies
                                             .Where(x => x.HoSoKtId == Id)
                                             .ProjectTo<DsHoSoKhenThuong_XuLyDto>(_mapper.ConfigurationProvider)
                                             .AsNoTracking()

@@ -75,31 +75,29 @@ namespace PhongTraoThiDuaService.Services.DanhSachPhongTrao
             if (item != null && item.MaDonVi.HasValue) item.TenDonVi = donViDict.GetValueOrDefault(item.MaDonVi.Value);
             return item;
         }
-        public async Task<(bool IsSuccess, string Message, DsPhongTraoDto? Data)> SaveAsync(DsPhongTraoDto request, CancellationToken cancellationToken = default)
+        public async Task<(bool IsSuccess, string Message, DsPhongTraoDto? Data)> SaveAsync(ThemDsPhongTraoDto request, CancellationToken cancellationToken = default)
         {
-
-            bool isUpdate = request.Id.HasValue && request.Id.Value != Guid.Empty;
-            DsPhongTraoThiDua entity;
-            if (isUpdate)
-            {
-                entity = (await _context.DsPhongTraoThiDuas
-                  .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken))!;
-
-                if (entity == null)
-                {
-                    return (false, "Không tìm thấy phong trào cần cập nhật.", null);
-                }
-                _mapper.Map(request, entity);
-            }
-            else
-            {
-                entity = _mapper.Map<DsPhongTraoThiDua>(request);
+               var entity = _mapper.Map<DsPhongTraoThiDua>(request);
                 _context.DsPhongTraoThiDuas.Add(entity);
-            }
             await _context.SaveChangesAsync(cancellationToken);
             var dto = _mapper.Map<DsPhongTraoDto>(entity);
 
-            string message = isUpdate ? "Cập nhật thành công!" : "Thêm mới thành công!";
+            string message = "Thêm mới thành công!";
+            return (true, message, dto);
+        }
+        public async Task<(bool IsSuccess, string Message, DsPhongTraoDto? Data)> UpdateAsync(SuaDsPhongTraoDto request, CancellationToken cancellationToken = default)
+        {
+            var entity = await _context.DsPhongTraoThiDuas.AsNoTracking().Where(x => x.Id == request.Id)
+                                        .FirstOrDefaultAsync(cancellationToken);
+            if (entity == null)
+            {
+                return (false, "Không tìm thấy phong trào cần cập nhật.", null);
+            }
+            _mapper.Map(request, entity);
+            await _context.SaveChangesAsync(cancellationToken);
+            var dto = _mapper.Map<DsPhongTraoDto>(entity);
+
+            string message = "Cập nhật thành công!";
             return (true, message, dto);
         }
         public async Task<(bool IsSuccess, string Message)> DeleteAsync(Guid id, CancellationToken cancellationToken = default)

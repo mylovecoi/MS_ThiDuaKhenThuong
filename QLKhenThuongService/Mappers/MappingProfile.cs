@@ -25,8 +25,17 @@ namespace QLKhenThuongService.Mappers
             CreateMap<DsHoSoKhenThuong_XyLy, DsHoSoKhenThuong_XuLyDto>();
             //Cụm khối
             CreateMap<DsCumKhoi, DsCumKhoiDto>();
+            CreateMap<DsCumKhoiDto, DsCumKhoi>();
             CreateMap<DsCumKhoi_ChiTiet, DsCumKhoi_ChiTietDto>();
             CreateMap<QdPhanCumKhoi, QdPhanCumKhoiDto>();
+            CreateMap<DsPhongTraoThiDuaCumKhoiDto, DsPhongTraoThiDuaCumKhoi>();
+            CreateMap<DsPhongTraoThiDuaCumKhoi, DsPhongTraoThiDuaCumKhoiDto>();
+            CreateMap<ThemDsPhongTraoCumKhoiDto, DsPhongTraoThiDuaCumKhoi>();
+            CreateMap<SuaDsPhongTraoCumKhoiDto, DsPhongTraoThiDuaCumKhoi>()
+                .ForMember(d => d.Id, opt => opt.Ignore());
+
+            CreateMap<DsPhongTraoThiDuaCumKhoi_TaiLieuDto, DsPhongTraoThiDuaCumKhoi_TaiLieu>();
+            CreateMap<DsPhongTraoThiDuaCumKhoi_TaiLieu, DsPhongTraoThiDuaCumKhoi_TaiLieuDto>();
         }
     }
 }

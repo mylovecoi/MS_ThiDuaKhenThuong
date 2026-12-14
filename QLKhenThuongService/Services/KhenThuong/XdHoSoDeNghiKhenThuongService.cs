@@ -23,7 +23,7 @@ namespace QLKhenThuongService.Services.KhenThuong
         private readonly IQuanTriApi _quanTriApi = quanTriApi;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
-        public async Task<(IReadOnlyList<DsHoSoKhenThuongDto> Items, int TotalCount)> GetPagedAsync(Guid MaDonVi, Guid LoaiHinhKtId, string Nam, string? search, int pageSize, int pageCurrent, CancellationToken cancellationToken = default)
+        public async Task<(IReadOnlyList<DsHoSoKhenThuongDto> Items, int TotalCount)> GetPagedAsync(Guid MaDonVi, Guid LoaiHinhKtId, string Nam, string? search, int pageSize, int pageCurrent, CancellationToken cancellationToken = default, bool isCumKhoi = false, Guid? maCumKhoi = null)
         {
             var user = _httpContextAccessor.HttpContext?.User;
 
@@ -42,13 +42,36 @@ namespace QLKhenThuongService.Services.KhenThuong
                 : dsDonVis.FirstOrDefault()?.Id ?? Guid.Empty;
 
             var donVi = await _quanTriApi.GetDonViByIdAsync(MaDonVi);
+            //var baseQuery = _context.DsHoSoKhenThuongs
+            //    .Where(x =>
+            //        x.DonViXdId == MaDonVi &&
+            //        x.LoaiHinhKtId == LoaiHinhKtId &&
+            //        new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+            //         new[] { "DD", "CXKT", "DKT", "BTLXD" }.Contains(x.TrangThaiXd)
+            //    );
             var baseQuery = _context.DsHoSoKhenThuongs
-                .Where(x =>
-                    x.DonViXdId == MaDonVi &&
-                    x.LoaiHinhKtId == LoaiHinhKtId &&
-                    new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
-                     new[] { "DD", "CXKT", "DKT", "BTLXD" }.Contains(x.TrangThaiXd)
-                );
+                                    .Where(x => x.LoaiHinhKtId == LoaiHinhKtId);
+            if (isCumKhoi)
+            {
+                baseQuery = baseQuery.Where(x => x.MaCumKhoi != null);
+
+                if (maCumKhoi.HasValue && maCumKhoi.Value != Guid.Empty)
+                {
+                    var cumKhoiId = maCumKhoi.Value;
+                    baseQuery = baseQuery.Where(x => x.MaCumKhoi == cumKhoiId);
+                }
+
+                baseQuery = baseQuery.Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+                   new[] { "DD", "CXKT", "DKT", "BTLXD" }.Contains(x.TrangThaiXd));
+            }
+            else
+            {
+                baseQuery = baseQuery
+                    .Where(x => x.MaDonVi == MaDonVi)
+                    .Where(x => x.MaCumKhoi == null)
+                    .Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+                     new[] { "DD", "CXKT", "DKT", "BTLXD" }.Contains(x.TrangThaiXd));
+            }
             if (!string.IsNullOrEmpty(Nam) && Nam != "ALL" && int.TryParse(Nam, out int namInt))
             {
                 baseQuery = baseQuery.Where(x => x.NgayHoSo.HasValue && x.NgayHoSo.Value.Year == namInt);
@@ -104,7 +127,7 @@ namespace QLKhenThuongService.Services.KhenThuong
 
             return (items, totalCount);
         }
-        public async Task<IReadOnlyList<DsHoSoKhenThuongDto>> GetAllAsync(Guid MaDonVi, Guid LoaiHinhKtId, string Nam, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<DsHoSoKhenThuongDto>> GetAllAsync(Guid MaDonVi, Guid LoaiHinhKtId, string Nam, CancellationToken cancellationToken = default, bool isCumKhoi = false, Guid? maCumKhoi = null)
         {
             var user = _httpContextAccessor.HttpContext?.User;
 
@@ -123,16 +146,38 @@ namespace QLKhenThuongService.Services.KhenThuong
                 : dsDonVis.FirstOrDefault()?.Id ?? Guid.Empty;
 
             var donVi = await _quanTriApi.GetDonViByIdAsync(MaDonVi);
-  
+
+            //var baseQuery = _context.DsHoSoKhenThuongs
+            //    .Where(x =>
+            //        x.DonViXdId == MaDonVi &&
+            //        x.LoaiHinhKtId == LoaiHinhKtId &&
+            //        new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+            //         new[] { "DD", "CXKT", "DKT", "BTLXD" }.Contains(x.TrangThaiXd)
+            //    );
+
             var baseQuery = _context.DsHoSoKhenThuongs
-                .Where(x =>
-                    x.DonViXdId == MaDonVi &&
-                    x.LoaiHinhKtId == LoaiHinhKtId &&
-                    new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
-                     new[] { "DD", "CXKT", "DKT", "BTLXD" }.Contains(x.TrangThaiXd)
-                );
+                        .Where(x => x.LoaiHinhKtId == LoaiHinhKtId);
+            if (isCumKhoi)
+            {
+                baseQuery = baseQuery.Where(x => x.MaCumKhoi != null);
 
+                if (maCumKhoi.HasValue && maCumKhoi.Value != Guid.Empty)
+                {
+                    var cumKhoiId = maCumKhoi.Value;
+                    baseQuery = baseQuery.Where(x => x.MaCumKhoi == cumKhoiId);
+                }
 
+                baseQuery = baseQuery.Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+                   new[] { "DD", "CXKT", "DKT", "BTLXD" }.Contains(x.TrangThaiXd));
+            }
+            else
+            {
+                baseQuery = baseQuery
+                    .Where(x => x.MaDonVi == MaDonVi)
+                    .Where(x => x.MaCumKhoi == null)
+                    .Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai) &&
+                     new[] { "DD", "CXKT", "DKT", "BTLXD" }.Contains(x.TrangThaiXd));
+            }
             if (!string.IsNullOrEmpty(Nam) && Nam != "ALL" && int.TryParse(Nam, out int namInt))
             {
                 baseQuery = baseQuery.Where(x => x.NgayHoSo.HasValue && x.NgayHoSo.Value.Year == namInt);

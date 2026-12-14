@@ -15,15 +15,37 @@ namespace QLKhenThuongService.Services.KhenThuong
         public IMapper _mapper = mapper;
         private readonly IQuanTriApi _quanTriApi = quanTriApi;
 
-        public async Task<(IReadOnlyList<DsHoSoKhenThuongDto> Items, int TotalCount)> GetPagedAsync(Guid MaDonVi,Guid LoaiHinhKtId, string Nam,string? search, int pageSize, int pageCurrent, CancellationToken cancellationToken = default)
+        public async Task<(IReadOnlyList<DsHoSoKhenThuongDto> Items, int TotalCount)> GetPagedAsync(Guid MaDonVi,Guid LoaiHinhKtId, string Nam,string? search, int pageSize, int pageCurrent, CancellationToken cancellationToken = default, bool isCumKhoi = false,
+    Guid? maCumKhoi = null)
         {
             var dsDonVis = await _quanTriApi.GetDanhSachDonViAsync();
             var donViDict = dsDonVis.ToDictionary(d => d.Id, d => d.TenDonVi);
 
+            //var baseQuery = _context.DsHoSoKhenThuongs
+            //    .Where(x => x.MaDonVi == MaDonVi)
+            //    .Where(x => x.LoaiHinhKtId == LoaiHinhKtId)
+            //    .Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai));
             var baseQuery = _context.DsHoSoKhenThuongs
-                .Where(x => x.MaDonVi == MaDonVi)
-                .Where(x => x.LoaiHinhKtId == LoaiHinhKtId)
-                .Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai));
+                                    .Where(x => x.LoaiHinhKtId == LoaiHinhKtId);
+            if (isCumKhoi)
+            {
+                baseQuery = baseQuery.Where(x => x.MaCumKhoi != null);
+
+                if (maCumKhoi.HasValue && maCumKhoi.Value != Guid.Empty)
+                {
+                    var cumKhoiId = maCumKhoi.Value;
+                    baseQuery = baseQuery.Where(x => x.MaCumKhoi == cumKhoiId);
+                }
+
+                baseQuery = baseQuery.Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai));
+            }
+            else
+            {
+                baseQuery = baseQuery
+                    .Where(x => x.MaDonVi == MaDonVi)
+                    .Where(x => x.MaCumKhoi == null)
+                    .Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai));
+            }
 
             if (!string.IsNullOrEmpty(Nam) && Nam != "ALL" && int.TryParse(Nam, out int namInt))
             {
@@ -54,7 +76,7 @@ namespace QLKhenThuongService.Services.KhenThuong
             }
             return (items, totalCount);
         }
-        public async Task<IReadOnlyList<DsHoSoKhenThuongDto>> GetAllAsync(Guid MaDonVi, Guid LoaiHinhKtId,string Nam, CancellationToken cancellationToken = default)
+        public async Task<IReadOnlyList<DsHoSoKhenThuongDto>> GetAllAsync(Guid MaDonVi, Guid LoaiHinhKtId,string Nam, CancellationToken cancellationToken = default, bool isCumKhoi = false, Guid? maCumKhoi = null)
         {
             var dsDonVis = await _quanTriApi.GetDanhSachDonViAsync();
             var donViDict = dsDonVis.ToDictionary(d => d.Id, d => d.TenDonVi);
@@ -64,6 +86,25 @@ namespace QLKhenThuongService.Services.KhenThuong
             if (!string.IsNullOrEmpty(Nam) && Nam != "ALL" && int.TryParse(Nam, out int namInt))
             {
                 baseQuery = baseQuery.Where(x => x.NgayHoSo.HasValue && x.NgayHoSo.Value.Year == namInt);
+            }
+            if (isCumKhoi)
+            {
+                baseQuery = baseQuery.Where(x => x.MaCumKhoi != null);
+
+                if (maCumKhoi.HasValue && maCumKhoi.Value != Guid.Empty)
+                {
+                    var cumKhoiId = maCumKhoi.Value;
+                    baseQuery = baseQuery.Where(x => x.MaCumKhoi == cumKhoiId);
+                }
+
+                baseQuery = baseQuery.Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai));
+            }
+            else
+            {
+                baseQuery = baseQuery
+                    .Where(x => x.MaDonVi == MaDonVi)
+                    .Where(x => x.MaCumKhoi == null)
+                    .Where(x => new[] { "KHENTHUONG", "KTNGANH", "KHENCAOTHUTUONG", "KHENCAOCHUTICHNUOC" }.Contains(x.PhanLoai));
             }
             var items = await baseQuery.OrderBy(x => x.NgayTao)
                                         .ProjectTo<DsHoSoKhenThuongDto>(_mapper.ConfigurationProvider)

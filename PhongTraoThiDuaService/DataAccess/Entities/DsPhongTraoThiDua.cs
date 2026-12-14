@@ -3,7 +3,6 @@
     public class DsPhongTraoThiDua:BaseEntity
     {
         public Guid? MaDonVi { get; set; }
-        public Guid? MaCumKhoi { get; set; }
         public Guid? MaLoaiHinhKT { get; set; }
         public string? SoQD { get; set; }
         public DateTime? NgayQD { get; set; }

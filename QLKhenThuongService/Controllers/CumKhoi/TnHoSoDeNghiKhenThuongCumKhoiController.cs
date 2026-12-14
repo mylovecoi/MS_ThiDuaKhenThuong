@@ -4,11 +4,11 @@ using QLKhenThuongService.Common;
 using QLKhenThuongService.Dtos.KhenThuong;
 using QLKhenThuongService.Services.KhenThuong.Interfaces;
 
-namespace QLKhenThuongService.Controllers
+namespace QLKhenThuongService.Controllers.CumKhoi
 {
-    [Route("api/tiep-nhan-ho-so")]
+    [Route("api/cum-khoi/tiep-nhan-ho-so")]
     [ApiController]
-    public class TnHoSoDeNghiKhenThuongController
+    public class TnHoSoDeNghiKhenThuongCumKhoiController
         (
         IDsHoSoKhenThuongService hoSoKhenThuongService,
         IDsHoSoKtCaNhanService hoSoKtCaNhanService,
@@ -24,15 +24,15 @@ namespace QLKhenThuongService.Controllers
         private readonly ITnHoSoDeNghiKhenThuongService _tnHoSoDeNghiKhenThuongService = tnHoSoDeNghiKhenThuongService;
 
         [HttpGet]
-        public async Task<ActionResult<PagedApiResponse<DsHoSoKhenThuongDto>>> GetPaged([FromQuery] Guid MaDonVi, [FromQuery] Guid LoaiHinhKtId, [FromQuery] string Nam, [FromQuery] string? search, [FromQuery] int pageSize = 5, [FromQuery] int pageCurrent = 1, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<PagedApiResponse<DsHoSoKhenThuongDto>>> GetPaged([FromQuery] Guid MaDonVi, [FromQuery] Guid LoaiHinhKtId, [FromQuery] string Nam, [FromQuery] string? search, [FromQuery] int pageSize = 5, [FromQuery] int pageCurrent = 1, CancellationToken cancellationToken = default, [FromQuery] bool isCumKhoi = true, [FromQuery] Guid? maCumKhoi = null)
         {
-            var result = await _tnHoSoDeNghiKhenThuongService.GetPagedAsync(MaDonVi, LoaiHinhKtId, Nam, search, pageSize, pageCurrent, cancellationToken);
+            var result = await _tnHoSoDeNghiKhenThuongService.GetPagedAsync(MaDonVi, LoaiHinhKtId, Nam, search, pageSize, pageCurrent, cancellationToken,isCumKhoi,maCumKhoi);
             return Ok(new PagedApiResponse<DsHoSoKhenThuongDto> { IsSuccess = true, Message = "Lấy danh sách thành công.", Data = result.Items, TotalCount = result.TotalCount, PageSize = pageSize, PageCurrent = pageCurrent });
         }
         [HttpGet("options")]
-        public async Task<ActionResult<ApiResponse<IReadOnlyList<DsHoSoKhenThuongDto>>>> GetAll([FromQuery] Guid MaDonVi, [FromQuery] Guid LoaiHinhKtId, [FromQuery] string Nam, CancellationToken cancellationToken = default)
+        public async Task<ActionResult<ApiResponse<IReadOnlyList<DsHoSoKhenThuongDto>>>> GetAll([FromQuery] Guid MaDonVi, [FromQuery] Guid LoaiHinhKtId, [FromQuery] string Nam, CancellationToken cancellationToken = default, [FromQuery] bool isCumKhoi = true, [FromQuery] Guid? maCumKhoi = null)
         {
-            var items = await _tnHoSoDeNghiKhenThuongService.GetAllAsync(MaDonVi, LoaiHinhKtId, Nam, cancellationToken);
+            var items = await _tnHoSoDeNghiKhenThuongService.GetAllAsync(MaDonVi, LoaiHinhKtId, Nam, cancellationToken,isCumKhoi,maCumKhoi);
             return Ok(new ApiResponse<IReadOnlyList<DsHoSoKhenThuongDto>> { IsSuccess = true, Message = "Lấy danh sách thành công.", Data = items });
         }
         [HttpGet("{id:guid}")]
@@ -63,7 +63,7 @@ namespace QLKhenThuongService.Controllers
         [HttpPost("tra-lai-ho-so")]
         public async Task<ActionResult<ApiResponse>> TraLaiHoSo(TraLaiDto request, CancellationToken cancellationToken = default)
         {
-            var result = await _tnHoSoDeNghiKhenThuongService.TraHoSoAsync(request.Id,request.LyDo ,cancellationToken);
+            var result = await _tnHoSoDeNghiKhenThuongService.TraHoSoAsync(request.Id, request.LyDo, cancellationToken);
             return Ok(new ApiResponse { IsSuccess = true, Message = result.Message });
         }
         [HttpGet("qua-trinh-xu-ly")]

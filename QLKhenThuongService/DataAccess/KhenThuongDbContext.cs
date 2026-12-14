@@ -9,10 +9,11 @@ namespace QLKhenThuongService.DataAccess
         public DbSet<DsHoSoKhenThuong_CaNhan> DsHoSoKhenThuong_CaNhans { get; set; }
         public DbSet<DsHoSoKhenThuong_TapThe> DsHoSoKhenThuong_TapThes { get; set; }
         public DbSet<DsHoSoKhenThuong_TaiLieu> DsHoSoKhenThuong_TaiLieus { get; set; }
-        public DbSet<DsHoSoKhenThuong_XyLy> dsHoSoKhenThuong_XyLies { get; set; }
-        public DbSet<DsCumKhoi> dsCumKhois { get; set; }
-        public DbSet<DsCumKhoi_ChiTiet> dsCumKhoi_ChiTiets { get; set; }
-        public DbSet<QdPhanCumKhoi> qdPhanCumKhois { get; set; }
+        public DbSet<DsHoSoKhenThuong_XyLy> DsHoSoKhenThuong_XyLies { get; set; }
+        public DbSet<DsCumKhoi> DsCumKhois { get; set; }
+        public DbSet<DsCumKhoi_ChiTiet> DsCumKhoi_ChiTiets { get; set; }
+        public DbSet<QdPhanCumKhoi> QdPhanCumKhois { get; set; }
+        public DbSet<DsPhongTraoThiDuaCumKhoi> DsPhongTraoThiDuaCumKhois { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

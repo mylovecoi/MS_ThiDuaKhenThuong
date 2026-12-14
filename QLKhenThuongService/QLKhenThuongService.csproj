@@ -17,6 +17,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Dtos\CapDoiHienVat\" />
+    <Folder Include="Dtos\XuLyViPham\" />
+    <Folder Include="Dtos\QlQuyKhenThuong\" />
+    <Folder Include="Services\CapDoiHienVat\Interfaces\" />
+    <Folder Include="Services\QlQuyKhenThuong\Interfaces\" />
+    <Folder Include="Services\XuLyViPham\Interfaces\" />
     <Folder Include="wwwroot\KhenThuong\" />
   </ItemGroup>
 
